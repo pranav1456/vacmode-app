@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Form - Dynamic</title>
+    <style>
+        body { background-color: blue; margin: 0; height: 100vh; display: flex; justify-content: center; align-items: center; font-family: Arial, sans-serif; }
+        .log-container { background-color: azure; box-shadow: 0 0 10px rgba(0, 0, 0, 0.3); width: 550px; padding: 30px; border-radius: 12px; box-sizing: border-box; max-height: 95vh; overflow-y: auto; }
+        .log-header { text-align: center; margin-bottom: 20px; }
+        .log-header h2 { font-size: 2rem; color: black; margin: 0; }
+        .form-group { margin-bottom: 15px; width: 100%; }
+        label { display: block; margin-bottom: 5px; color: black; font-weight: bold; }
+        input[type="text"], input[type="tel"], input[type="number"], select, input[type="file"] { width: 100%; padding: 12px; border-radius: 5px; border: 1px solid #ccc; box-sizing: border-box; }
+        .member-box { border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; border-radius: 5px; background: #f0f8ff; }
+        .button { background: blue; color: white; padding: 10px 20px; border: none; border-radius: 5px; font-size: 1rem; width: 100%; cursor: pointer; }
+        .button:hover { opacity: 0.9; }
+        .price-warning { color: red; font-weight: bold; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+    <div class="log-container">
+        <div class="log-header">
+            <h2>Booking Form</h2>
+        </div>
+        <form id="bookingForm" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="tour_type">Tour Category:</label>
+                <select id="tour_type" name="tour_type">
+                    <option value="jungle_safari">Jungle Safari</option>
+                    <option value="homestay">Homestay</option>
+                    <option value="villa">Villa</option>
+                    <option value="trek">Trek</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="num_people">Number of people:</label>
+                <input type="number" id="num_people" name="num_people" min="1" placeholder="Enter total members" required>
+            </div>
+
+            <div id="member_details_container"></div>
+
+            <div class="form-group">
+                <label>Do you have any pet?</label>
+                <input type="radio" id="pet_yes" name="pet" value="yes" required> <label style="display:inline; font-weight:normal;" for="pet_yes">Yes</label>
+                <input type="radio" id="pet_no" name="pet" value="no" checked required> <label style="display:inline; font-weight:normal;" for="pet_no">No</label>
+            </div>
+
+            <div class="form-group">
+                <label>Total Calculated Cost:</label>
+                <input type="text" id="total_cost" value="0" readonly>
+            </div>
+
+            <div class="log-header">
+                <h3>Payment Details</h3>
+                <p>Rent per person: 1500</p>
+                <p>Extra cost for pet: 1500</p>
+                <p class="price-warning">Advanced payment (rent) should be done otherwise you will not be able to book the tour.</p>
+            </div>
+
+            <div class="form-group">
+                <label for="screenshot">Upload Payment Screenshot:</label>
+                <input type="file" id="screenshot" name="screenshot" accept="image/*" required>
+            </div>
+
+            <button type="submit" class="button">Submit</button>
+        </form>
+    </div>
+
+<script>
+    const numPeopleInput = document.getElementById('num_people');
+    const memberContainer = document.getElementById('member_details_container');
+    const totalCostInput = document.getElementById('total_cost');
+    const petRadios = document.getElementsByName('pet');
+
+    function calculateTotal() {
+        const people = parseInt(numPeopleInput.value) || 0;
+        let petCost = 0;
+        
+        // Find which radio is checked
+        for (const radio of petRadios) {
+            if (radio.checked && radio.value === "yes") {
+                petCost = 1500;
+            }
+        }
+        
+        const total = (people * 1500) + petCost;
+        totalCostInput.value = total;
+    }
+
+    numPeopleInput.addEventListener('input', function() {
+        const count = parseInt(this.value);
+        memberContainer.innerHTML = ''; // Reset container
+
+        if (count > 0) {
+            for (let i = 1; i <= count; i++) {
+                const div = document.createElement('div');
+                div.className = 'member-box';
+                div.innerHTML = `
+                    <p><strong>Member ${i}</strong></p>
+                    <div class="form-group">
+                        <label>Name:</label>
+                        <input type="text" name="member_name[]" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Age:</label>
+                        <input type="number" name="member_age[]" required>
+                    </div>
+                `;
+                memberContainer.appendChild(div);
+            }
+        }
+        calculateTotal();
+    });
+
+    // Event listeners for cost updates
+    petRadios.forEach(radio => radio.addEventListener('change', calculateTotal));
+
+    // Form Submit Logic
+    document.getElementById('bookingForm').addEventListener('submit', function(e) {
+        if (!confirm("Once booked, advance payment is not refundable. Do you want to proceed?")) {
+            e.preventDefault();
+            alert("Form not submitted");
+        } else {
+            alert("Form submitted successfully");
+        }
+    });
+</script>
+</body>
+</html>
